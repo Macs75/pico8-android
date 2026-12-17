@@ -250,7 +250,21 @@ func _ready() -> void:
 
 func _notification(what):
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		_toggle_options_menu()
+		if not _is_back_ignored():
+			_toggle_options_menu()
+
+# With gesture navigation, Back is a swipe from the edge: when "Swipe to Open Menu" is off
+# it must not open the menu either. It still closes what is open, and still opens the menu
+# if the settings button is not on screen.
+func _is_back_ignored() -> bool:
+	var menu = get_node_or_null("OptionsMenu")
+	if not menu or menu.is_open or menu.swipe_menu_enabled:
+		return false
+	if get_tree().root.get_children().any(func(child): return child is ListEditorBase):
+		return false
+	if not _get_ui_buttons(SETTINGS_BTN_PATHS).any(func(btn): return btn.is_visible_in_tree()):
+		return false
+	return Applinks.is_gesture_navigation()
 
 
 func _exit_tree():
@@ -1633,6 +1647,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			
 		# because i keep doing this lolol
 		if event.keycode == KEY_ALT:
+			return
+		# Back is also sent to PICO-8 as Escape
+		if event.keycode == KEY_BACK and _is_back_ignored():
 			return
 		var id = OS.get_keycode_string(event.keycode)
 		if id in SDL_KEYMAP:

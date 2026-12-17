@@ -133,6 +133,17 @@ func pipe_close(id: int) -> void:
 	if applinks:
 		applinks.pipe_close(id)
 
+# True when Android uses gesture navigation, where Back is a swipe from the screen edge.
+func is_gesture_navigation() -> bool:
+	if not Engine.has_singleton("AndroidRuntime"):
+		return false
+	var activity = Engine.get_singleton("AndroidRuntime").getActivity()
+	var secure_settings = JavaClassWrapper.wrap("android.provider.Settings$Secure")
+	if activity == null or secure_settings == null:
+		return false
+	# 0 = 3 buttons, 1 = 2 buttons, 2 = gestures
+	return secure_settings.getInt(activity.getContentResolver(), "navigation_mode", 0) == 2
+
 # Pinned shortcuts are handled by the default home app, and not all of them support it.
 func is_shortcut_supported() -> bool:
 	if not Engine.has_singleton("AndroidRuntime"):
