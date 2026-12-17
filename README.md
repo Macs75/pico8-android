@@ -76,6 +76,8 @@ A huge thank you to **[UnmatchedBracket](https://github.com/UnmatchedBracket)**,
 
 Also, a big thanks to **[kishan-dhankecha](https://github.com/kishan-dhankecha)** for his contributions and modifications to the original frontend which this fork builds upon.
 
+Thank you to **[mboeckx](https://github.com/mboeckx)** for the physical keyboard support. This first version is built on the code of the [pico8-android-keyboard](https://github.com/mboeckx/pico8-android-keyboard) fork, made for and tested on the Unihertz Titan 2.
+
 
 ## ☕ Support Me
 If you enjoy this project and would like to support its ongoing development and future improvements, please consider buying me a coffee! Your support is greatly appreciated.
