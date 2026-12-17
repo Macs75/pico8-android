@@ -12,6 +12,7 @@ var is_open: bool = false
 var audio_backend: String = "sles" # Default to sles
 var custom_root_path: String = ""
 var start_with_splore: bool = true
+var swipe_menu_enabled: bool = false
 var touch_start_x = 0.0
 var is_dragging = false
 var connected_controllers_dialog_scene = preload("res://connected_controllers_dialog.tscn")
@@ -48,6 +49,8 @@ func _ready() -> void:
 	# Toggles
 	if not %ToggleHaptic.toggled.is_connected(_on_haptic_toggled):
 		%ToggleHaptic.toggled.connect(_on_haptic_toggled)
+	if not %ToggleSwipeMenu.toggled.is_connected(_on_swipe_menu_toggled):
+		%ToggleSwipeMenu.toggled.connect(_on_swipe_menu_toggled)
 	if not %ToggleKeyboard.toggled.is_connected(_on_keyboard_toggled):
 		%ToggleKeyboard.toggled.connect(_on_keyboard_toggled)
 	if not %ToggleSwapZX.toggled.is_connected(_on_swap_zx_toggled):
@@ -65,6 +68,7 @@ func _ready() -> void:
 
 	# Labels (tap to toggle) - Now using Buttons
 	%ButtonHaptic.pressed.connect(_on_label_pressed.bind(%ToggleHaptic))
+	%ButtonSwipeMenu.pressed.connect(_on_label_pressed.bind(%ToggleSwipeMenu))
 	%ButtonSwapZX.pressed.connect(_on_label_pressed.bind(%ToggleSwapZX))
 	%ButtonKeyboard.pressed.connect(_on_label_pressed.bind(%ToggleKeyboard))
 	%ButtonIntegerScaling.pressed.connect(_on_label_pressed.bind(%ToggleIntegerScaling))
@@ -407,6 +411,9 @@ func _update_layout():
 	# 5. Show Controls Row
 	# Using style_shader_select_row which works for OptionButton rows generally
 	_style_select_row(%ButtonShowControls, %OptionShowControls, $SlidePanel/ScrollContainer/VBoxContainer/SectionControls/ContainerControls/ContentControls/ShowControlsRow/WrapperShowControls, dynamic_font_size, scale_factor)
+
+	# 5b. Swipe to Open Menu Row
+	_style_option_row(%ButtonSwipeMenu, %ToggleSwipeMenu, $SlidePanel/ScrollContainer/VBoxContainer/SectionControls/ContainerControls/ContentControls/SwipeMenuRow/WrapperSwipeMenu, dynamic_font_size, scale_factor)
 
 	# 5a. Connected Controllers Row
 	%ButtonConnectedControllers.add_theme_font_size_override("font_size", dynamic_font_size)
@@ -813,6 +820,9 @@ func _input(event: InputEvent) -> void:
 	# 	ud.setup("9.9.9-test", "http://example.com")
 	# 	return
 	if not is_open:
+		if not swipe_menu_enabled:
+			return
+		
 		# Passive edge swipe detection (allows pass-through of touch to underlying buttons)
 		if get_tree().root.has_node("FavouritesEditor"):
 			return
@@ -1004,6 +1014,10 @@ func _navigate_focus(side: Side):
 func _on_haptic_toggled(toggled_on: bool):
 	PicoVideoStreamer.set_haptic_enabled(toggled_on)
 	PicoBootManager.set_setting("settings", "haptic_enabled", toggled_on)
+
+func _on_swipe_menu_toggled(toggled_on: bool):
+	swipe_menu_enabled = toggled_on
+	PicoBootManager.set_setting("settings", "swipe_menu_enabled", toggled_on)
 
 func _on_swap_zx_toggled(toggled_on: bool):
 	PicoVideoStreamer.set_swap_zx_enabled(toggled_on)
@@ -1320,6 +1334,7 @@ func _persist_all() -> void:
 
 	PicoBootManager.set_setting("settings", "advanced_features_enabled", PicoVideoStreamer.get_advanced_features_enabled())
 	PicoBootManager.set_setting("settings", "start_with_splore", start_with_splore)
+	PicoBootManager.set_setting("settings", "swipe_menu_enabled", swipe_menu_enabled)
 
 	PicoBootManager.set_setting("settings", "bg_color", %ColorPickerBG.color)
 
@@ -1391,6 +1406,11 @@ func load_config():
 	start_with_splore = PicoBootManager.get_setting("settings", "start_with_splore", true)
 	if %ToggleStartSplore:
 		%ToggleStartSplore.set_pressed_no_signal(start_with_splore)
+
+	# Swipe from the left edge to open this menu
+	swipe_menu_enabled = PicoBootManager.get_setting("settings", "swipe_menu_enabled", false)
+	if %ToggleSwipeMenu:
+		%ToggleSwipeMenu.set_pressed_no_signal(swipe_menu_enabled)
 	
 	# Load Theme
 	var current_theme = ThemeManager.get_current_theme()

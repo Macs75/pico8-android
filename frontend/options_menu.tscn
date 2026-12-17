@@ -979,6 +979,33 @@ popup/item_1/id = 1
 popup/item_2/text = "Disabled"
 popup/item_2/id = 2
 
+[node name="SwipeMenuRow" type="HBoxContainer" parent="SlidePanel/ScrollContainer/VBoxContainer/SectionControls/ContainerControls/ContentControls" unique_id=1207745318]
+layout_mode = 2
+
+[node name="ButtonSwipeMenu" type="Button" parent="SlidePanel/ScrollContainer/VBoxContainer/SectionControls/ContainerControls/ContentControls/SwipeMenuRow" unique_id=586310942]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "Open this menu by swiping from the left edge of the screen"
+mouse_filter = 1
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_colors/font_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.8, 0.8, 0.8, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+text = "Swipe to Open Menu"
+flat = true
+alignment = 0
+
+[node name="WrapperSwipeMenu" type="Control" parent="SlidePanel/ScrollContainer/VBoxContainer/SectionControls/ContainerControls/ContentControls/SwipeMenuRow" unique_id=1649027735]
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 4
+
+[node name="ToggleSwipeMenu" type="CheckButton" parent="SlidePanel/ScrollContainer/VBoxContainer/SectionControls/ContainerControls/ContentControls/SwipeMenuRow/WrapperSwipeMenu" unique_id=273918604]
+unique_name_in_owner = true
+layout_mode = 0
+focus_mode = 0
+
 [node name="ConnectedControllersRow" type="HBoxContainer" parent="SlidePanel/ScrollContainer/VBoxContainer/SectionControls/ContainerControls/ContentControls" unique_id=185596872]
 layout_mode = 2
 
