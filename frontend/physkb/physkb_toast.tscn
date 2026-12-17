@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://physkb/physkb_toast.gd" id="1_toast"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.1, 0.1, 0.1, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+content_margin_left = 24.0
+content_margin_top = 16.0
+content_margin_right = 24.0
+content_margin_bottom = 16.0
+
+[node name="PhysKbToast" type="CanvasLayer"]
+layer = 5
+visible = false
+script = ExtResource("1_toast")
+
+[node name="Panel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Message" type="Label" parent="Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/line_spacing = 8
+horizontal_alignment = 1

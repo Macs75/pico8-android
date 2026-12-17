@@ -52,6 +52,7 @@ This fork introduces several enhancements to improve the experience on Android d
 *   **Custom Color Calibration:** Take control over the visual profile by adjusting color parameters to your preference.
 *   **Custom Layout Adjustments:** Move and zoom the on-screen controls to adjust them to your preferences.
 *   **Controller Mapping:** Easily map your controller buttons if they aren't recognized correctly. Check the [wiki](https://github.com/Macs75/pico8-android/wiki/Controller-Mapping) for more details.
+*   **Physical Keyboard Support:** On devices with a built-in or connected keyboard (e.g. Unihertz Titan 2), `W` `A` `S` `D` move, `I` and `O` are the 🅾️ and ❎ buttons and `P` pauses, in Splore and in games. Tap `Fn` or double-tap `Shift` to switch these keys off and on, e.g. to type in the Splore search. Not every keyboard sends `Fn`, and on the Titan 2 it is the Home key by default. Keys, missing keys such as `Esc` and PICO-8 shortcuts can be changed in **Settings > Controls > Keyboard Mapping**. Based on the work of [mboeckx](https://github.com/mboeckx/pico8-android-keyboard).
 
 
 ## 📂 Project Structure

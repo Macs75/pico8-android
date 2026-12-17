@@ -260,7 +260,7 @@ func _is_back_ignored() -> bool:
 	var menu = get_node_or_null("OptionsMenu")
 	if not menu or menu.is_open or menu.swipe_menu_enabled:
 		return false
-	if get_tree().root.get_children().any(func(child): return child is ListEditorBase):
+	if get_tree().root.get_children().any(func(child): return child is ListEditorBase or child.is_in_group("closes_on_back")):
 		return false
 	if not _get_ui_buttons(SETTINGS_BTN_PATHS).any(func(btn): return btn.is_visible_in_tree()):
 		return false
@@ -2112,6 +2112,9 @@ func _toggle_options_menu():
 	for child in get_tree().root.get_children():
 		if child is ListEditorBase:
 			child.on_close()
+			return
+		if child.is_in_group("closes_on_back"):
+			child.close()
 			return
 			
 	var menu = get_node_or_null("OptionsMenu")

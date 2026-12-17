@@ -1,0 +1,175 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://physkb/physkb_help.gd" id="1_help"]
+[ext_resource type="Script" path="res://dialog_handler.gd" id="2_dialog"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.1, 0.1, 0.1, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 1, 1, 1)
+content_margin_left = 40.0
+content_margin_top = 40.0
+content_margin_right = 40.0
+content_margin_bottom = 40.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+bg_color = Color(0.2, 0.2, 0.3, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.45, 0.45, 1)
+content_margin_left = 20.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus"]
+bg_color = Color(0.4, 0.4, 0.5, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+content_margin_left = 20.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+
+[node name="PhysKbHelp" type="CanvasLayer" groups=["closes_on_back"]]
+layer = 16
+script = ExtResource("1_help")
+
+[node name="Dialog" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_dialog")
+
+[node name="Background" type="ColorRect" parent="Dialog"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.8)
+
+[node name="Center" type="CenterContainer" parent="Dialog"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Dialog/Center"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Content" type="VBoxContainer" parent="Dialog/Center/Panel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="Title" type="Label" parent="Dialog/Center/Panel/Content"]
+layout_mode = 2
+text = "⌨ KEYBOARD DETECTED"
+horizontal_alignment = 1
+
+[node name="Intro" type="Label" parent="Dialog/Center/Panel/Content"]
+layout_mode = 2
+text = "In Splore and in games these keys work as the controls:"
+autowrap_mode = 2
+horizontal_alignment = 1
+
+[node name="Keys" type="GridContainer" parent="Dialog/Center/Panel/Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 50
+theme_override_constants/v_separation = 14
+columns = 2
+
+[node name="NameMove" type="Label" parent="Dialog/Center/Panel/Content/Keys"]
+layout_mode = 2
+text = "Move"
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+
+[node name="KeysMove" type="Label" parent="Dialog/Center/Panel/Content/Keys"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+theme_override_colors/font_color = Color(1, 0.925, 0.153, 1)
+
+[node name="NameO" type="Label" parent="Dialog/Center/Panel/Content/Keys"]
+layout_mode = 2
+text = "🅾️ button"
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+
+[node name="KeysO" type="Label" parent="Dialog/Center/Panel/Content/Keys"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+theme_override_colors/font_color = Color(1, 0.925, 0.153, 1)
+
+[node name="NameX" type="Label" parent="Dialog/Center/Panel/Content/Keys"]
+layout_mode = 2
+text = "❎ button"
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+
+[node name="KeysX" type="Label" parent="Dialog/Center/Panel/Content/Keys"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+theme_override_colors/font_color = Color(1, 0.925, 0.153, 1)
+
+[node name="NamePause" type="Label" parent="Dialog/Center/Panel/Content/Keys"]
+layout_mode = 2
+text = "Pause"
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+
+[node name="KeysPause" type="Label" parent="Dialog/Center/Panel/Content/Keys"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "-"
+theme_override_colors/font_color = Color(1, 0.925, 0.153, 1)
+
+[node name="Switch" type="Label" parent="Dialog/Center/Panel/Content"]
+layout_mode = 2
+text = "Tap Fn or double-tap Shift to switch them off and on, e.g. to type in the Splore search."
+autowrap_mode = 2
+horizontal_alignment = 1
+
+[node name="Where" type="Label" parent="Dialog/Center/Panel/Content"]
+layout_mode = 2
+text = "You can change the keys in Settings > Controls > Keyboard Mapping."
+autowrap_mode = 2
+horizontal_alignment = 1
+
+[node name="DontShow" type="Button" parent="Dialog/Center/Panel/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+toggle_mode = true
+theme_override_colors/font_focus_color = Color(1, 0.925, 0.153, 1)
+flat = true
+text = "[ ] Don't show again"
+
+[node name="BtnOk" type="Button" parent="Dialog/Center/Panel/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_focus")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_focus")
+theme_override_styles/focus = SubResource("StyleBoxFlat_focus")
+text = "OK"
