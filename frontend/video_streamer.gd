@@ -72,6 +72,19 @@ var _icon_fill_keyboard = preload("res://assets/keyboard.svg")
 var _icon_goma_controls = preload("res://assets/dpad+ab.svg")
 
 
+# Each button exists twice: portrait row and landscape corners
+const KEYBOARD_BTN_PATHS = ["Arranger/kbanchor/Keyboard Btn", "LandscapeUI/CornerButtons/Left/Keyboard Btn"]
+const SETTINGS_BTN_PATHS = ["Arranger/kbanchor/SettingsBtn", "LandscapeUI/CornerButtons/Left/SettingsBtn"]
+const AUDIO_BTN_PATHS = ["Arranger/kbanchor/AudioBtn", "LandscapeUI/CornerButtons/Right/AudioBtn"]
+
+func _get_ui_buttons(paths: Array) -> Array[Button]:
+	var buttons: Array[Button] = []
+	for path in paths:
+		var btn = get_node_or_null(path) as Button
+		if btn:
+			buttons.append(btn)
+	return buttons
+
 var selected_control: CanvasItem = null
 func _on_intent_session_started():
 	print("Video Streamer: Intent Session Started (Controller Mapping Updated)")
@@ -180,15 +193,14 @@ func _ready() -> void:
 	_thread_active = true
 	_thread.start(_thread_function)
 	
-	# Connect the single keyboard toggle button
-	var keyboard_btn = get_node("Arranger/kbanchor/Keyboard Btn")
-	if keyboard_btn:
+	# Connect the keyboard, settings and audio buttons (portrait row and landscape corners)
+	for keyboard_btn in _get_ui_buttons(KEYBOARD_BTN_PATHS):
 		keyboard_btn.pressed.connect(_on_keyboard_toggle_pressed)
-		# Set initial button label based on current state
-		_update_keyboard_button_label()
-		
-	var audio_btn = get_node_or_null("Arranger/kbanchor/AudioBtn")
-	if audio_btn:
+	# Set initial button label based on current state
+	_update_keyboard_button_label()
+	for settings_btn in _get_ui_buttons(SETTINGS_BTN_PATHS):
+		settings_btn.pressed.connect(_toggle_options_menu)
+	for audio_btn in _get_ui_buttons(AUDIO_BTN_PATHS):
 		audio_btn.pressed.connect(_on_audio_btn_pressed)
 		
 	KBMan.subscribe(_on_external_keyboard_change)
@@ -712,8 +724,7 @@ func _process(delta: float) -> void:
 	var is_muted = (current_navstate & 0x80) != 0
 	if is_muted != _prev_is_muted:
 		_prev_is_muted = is_muted
-		var audio_btn = get_node_or_null("Arranger/kbanchor/AudioBtn")
-		if audio_btn:
+		for audio_btn in _get_ui_buttons(AUDIO_BTN_PATHS):
 			audio_btn.icon = _icon_volume_off if is_muted else _icon_volume_up
 
 
@@ -1888,11 +1899,9 @@ func _on_external_keyboard_change(_enabled: bool):
 	_update_keyboard_button_label()
 
 func _update_keyboard_button_label():
-	var keyboard_btn = get_node("Arranger/kbanchor/Keyboard Btn")
-	if not keyboard_btn:
-		return
 	var current_type = KBMan.get_current_keyboard_type()
-	keyboard_btn.icon = _icon_fill_keyboard if current_type == KBMan.KBType.GAMING else _icon_goma_controls
+	for keyboard_btn in _get_ui_buttons(KEYBOARD_BTN_PATHS):
+		keyboard_btn.icon = _icon_fill_keyboard if current_type == KBMan.KBType.GAMING else _icon_goma_controls
 
 
 func _check_swipe(end_pos: Vector2):

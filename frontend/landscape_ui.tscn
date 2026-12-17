@@ -12,6 +12,12 @@
 [ext_resource type="Texture2D" uid="uid://dlu77ynuh6dl1" path="res://assets/btn_menu_normal.png" id="10_menu_norm"]
 [ext_resource type="Texture2D" uid="uid://cts6512y2afit" path="res://assets/btn_menu_pressed.png" id="11_menu_press"]
 [ext_resource type="Script" uid="uid://3yarkysfetgu" path="res://kb_toggler.gd" id="12_igxmf"]
+[ext_resource type="Script" uid="uid://bjwn18kjaicxo" path="res://repositionable_control.gd" id="13_repo"]
+[ext_resource type="Texture2D" uid="uid://11n44wksyvn" path="res://assets/keyboard.svg" id="14_kb"]
+[ext_resource type="Texture2D" uid="uid://cfy8e87xc6p0b" path="res://assets/cog_icon.png" id="15_cog"]
+[ext_resource type="Texture2D" uid="uid://bjtcvcurk0xpg" path="res://assets/volume_up.svg" id="16_vol"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_corner"]
 
 [node name="LandscapeUI" type="Control" unique_id=434712748]
 layout_mode = 3
@@ -146,6 +152,78 @@ unicode = false
 texture_normal = ExtResource("10_menu_norm")
 texture_pressed = ExtResource("11_menu_press")
 metadata/_edit_use_anchors_ = true
+
+[node name="CornerButtons" type="Control" parent="." unique_id=904417263]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Left" type="Control" parent="CornerButtons" unique_id=1276650934]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -23.0
+offset_right = 44.0
+offset_bottom = -5.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Keyboard Btn" type="Button" parent="CornerButtons/Left" unique_id=1583300471]
+layout_mode = 0
+offset_left = 0.0
+offset_right = 18.0
+offset_bottom = 18.0
+focus_mode = 0
+theme_override_styles/focus = SubResource("StyleBoxEmpty_corner")
+icon = ExtResource("14_kb")
+expand_icon = true
+script = ExtResource("13_repo")
+
+[node name="SettingsBtn" type="Button" parent="CornerButtons/Left" unique_id=377120986]
+texture_filter = 2
+layout_mode = 0
+offset_left = 20.0
+offset_right = 38.0
+offset_bottom = 18.0
+focus_mode = 0
+theme_override_constants/icon_max_width = 7
+theme_override_styles/focus = SubResource("StyleBoxEmpty_corner")
+icon = ExtResource("15_cog")
+icon_alignment = 1
+expand_icon = true
+script = ExtResource("13_repo")
+
+[node name="Right" type="Control" parent="CornerButtons" unique_id=1890554127]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -24.0
+offset_top = -23.0
+offset_right = -6.0
+offset_bottom = -5.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="AudioBtn" type="Button" parent="CornerButtons/Right" unique_id=662908345]
+layout_mode = 0
+offset_left = 0.0
+offset_right = 18.0
+offset_bottom = 18.0
+focus_mode = 0
+theme_override_styles/focus = SubResource("StyleBoxEmpty_corner")
+icon = ExtResource("16_vol")
+expand_icon = true
+script = ExtResource("13_repo")
 
 [node name="kb_pocketchip_left" type="Control" parent="." unique_id=293231695]
 visible = false

@@ -10,6 +10,7 @@ var tex_power_pressed = preload("res://assets/btn_poweroff_pressed.png")
 
 @onready var arranger = get_node_or_null("../Arranger")
 @onready var controlContainer = get_node_or_null("Control")
+@onready var cornerButtons = get_node_or_null("CornerButtons")
 @onready var dpad = get_node_or_null("Control/LeftPad/dpad")
 @onready var x_btn = get_node_or_null("Control/RightPad/X")
 @onready var z_btn = get_node_or_null("Control/RightPad/O")
@@ -97,6 +98,10 @@ func _on_resize():
 		controlContainer.visible = false
 	else:
 		controlContainer.visible = true
+	
+	# Same rules as the gaming controls, but always available with the FULL keyboard (needed to switch back)
+	if cornerButtons:
+		cornerButtons.visible = is_landscape and (controlContainer.visible or not is_gaming_kb)
 	
 	if is_landscape:
 		if chip_l:
