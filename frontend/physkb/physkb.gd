@@ -62,10 +62,9 @@ var _game_override = null
 var _last_screen: int = -1
 var _streamer: Node = null
 var _toast: CanvasLayer = null
-var _tap_key: int = KEY_NONE # key being tapped, see _track_tap()
-var _tap_count: int = 0
-var _tap_down_at: int = 0
-var _tap_up_at: int = 0
+var _shift_taps: int = 0 # see _track_shift_tap()
+var _shift_down_at: int = 0
+var _shift_up_at: int = 0
 var _has_keyboard: bool = false
 var _keyboard_check_at: int = 0
 var _help_shown: bool = false # once per session
@@ -247,14 +246,12 @@ static func _sdl_mods(m: int) -> int:
 
 func handle_key(ev: InputEventKey) -> bool:
 	var key := event_key(ev)
-	if key == KEY_NONE:
+	if key == KEY_NONE or key == KEY_UNKNOWN:
 		return false
 	# Modifier state always comes from the event itself, never from memory, so
 	# a missed key-up can not leave a modifier "stuck".
 	var held := event_mods(ev)
-	_track_tap(ev, key)
-	if key == KEY_UNKNOWN:
-		return false
+	_track_shift_tap(ev, key)
 	if is_modifier_key(key):
 		if key == KEY_CTRL: _lifted &= ~A.M_CTRL
 		if key == KEY_SHIFT: _lifted &= ~A.M_SHIFT
@@ -294,32 +291,30 @@ func handle_key(ev: InputEventKey) -> bool:
 	_sync_mods(held)
 	return false
 
-## The game keys are switched, e.g. to type in the Splore search, by tapping Fn or
-## by tapping Shift twice, with no other key in between.
-## Godot has no code for Android's Fn (or Sym) key and reports KEY_UNKNOWN. Many
-## keyboards never send Fn at all; Shift is on all of them, and unlike Ctrl there
+## Tapping Shift twice, with no other key in between, switches the game keys, e.g.
+## to type in the Splore search. Shift is on every keyboard, and unlike Ctrl there
 ## is no PICO-8 shortcut to hit by accident.
-func _track_tap(ev: InputEventKey, key: int) -> void:
-	if key != KEY_UNKNOWN and key != KEY_SHIFT:
-		_tap_key = KEY_NONE
+func _track_shift_tap(ev: InputEventKey, key: int) -> void:
+	if key != KEY_SHIFT:
+		_shift_taps = 0
+		_shift_down_at = 0
 		return
 	var now := Time.get_ticks_msec()
 	if ev.pressed:
 		if ev.echo:
 			return
-		if _tap_key != key or now - _tap_up_at > TAP_MS:
-			_tap_count = 0
-		_tap_key = key
-		_tap_down_at = now
+		if now - _shift_up_at > TAP_MS:
+			_shift_taps = 0
+		_shift_down_at = now
 		return
-	if _tap_key != key or now - _tap_down_at > TAP_MS:
-		_tap_key = KEY_NONE
+	if _shift_down_at == 0 or now - _shift_down_at > TAP_MS:
+		_shift_taps = 0
 		return
-	_tap_count += 1
-	_tap_up_at = now
-	if _tap_count < (1 if key == KEY_UNKNOWN else 2):
+	_shift_up_at = now
+	_shift_taps += 1
+	if _shift_taps < 2:
 		return
-	_tap_key = KEY_NONE
+	_shift_taps = 0
 	if is_active() and _can_toggle():
 		toggle_game_keys()
 
@@ -339,7 +334,7 @@ func _show_game_keys_state() -> void:
 	var on := game_keys_active()
 	_announced = _announced or on
 	var text := "GAME KEYS " + ("ON" if on else "OFF")
-	text += "\nTAP FN OR DOUBLE-TAP SHIFT\nTO SWITCH " + ("OFF" if on else "ON")
+	text += "\nDOUBLE-TAP SHIFT TO SWITCH " + ("OFF" if on else "ON")
 	if is_instance_valid(_toast):
 		_toast.show_message(text)
 

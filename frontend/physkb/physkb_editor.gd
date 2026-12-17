@@ -66,7 +66,7 @@ func _rebuild() -> void:
 		"Auto: when a physical keyboard is detected. Applies to everything below")
 	_add_select("Game keys", "game_keys_mode", ["Auto", "Always", "Off"],
 		"Auto: in Splore and in game (needs PICO-8 0.2.7 to detect them)")
-	_add_hint("Tap Fn or double-tap Shift to switch the game keys off and on, e.g. to type in the Splore search. Not every keyboard sends Fn.")
+	_add_hint("Double-tap Shift to switch the game keys off and on, e.g. to type in the Splore search.")
 	_add_toggle("Show help", "show_help", "Explain the keys when a keyboard is connected")
 	_add_hint("Tap a key box, then press the keys. ✖ clears it, ↺ restores the default.")
 

@@ -416,9 +416,12 @@ func _update_layout():
 	# 5b. Swipe to Open Menu Row
 	_style_option_row(%ButtonSwipeMenu, %ToggleSwipeMenu, $SlidePanel/ScrollContainer/VBoxContainer/SectionControls/ContainerControls/ContentControls/SwipeMenuRow/WrapperSwipeMenu, dynamic_font_size, scale_factor)
 
-	# 5a. Connected Controllers Row
-	%ButtonConnectedControllers.add_theme_font_size_override("font_size", dynamic_font_size)
-	%ButtonKeyboardMapping.add_theme_font_size_override("font_size", dynamic_font_size)
+	# 5a. Connected Controllers and Keyboard Mapping Rows
+	# No toggle to give these rows their height: use the one of the row above
+	var row_height = $SlidePanel/ScrollContainer/VBoxContainer/SectionControls/ContainerControls/ContentControls/SwipeMenuRow/WrapperSwipeMenu.custom_minimum_size.y
+	for button in [%ButtonConnectedControllers, %ButtonKeyboardMapping]:
+		button.add_theme_font_size_override("font_size", dynamic_font_size)
+		button.custom_minimum_size.y = row_height
 
 	# 6. Background Color Row
 	_style_option_row(%ButtonBgColor, %ColorPickerBG, $SlidePanel/ScrollContainer/VBoxContainer/SectionDisplay/ContainerDisplay/ContentDisplay/BgColorRow/WrapperBgColor, dynamic_font_size, scale_factor)
