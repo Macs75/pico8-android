@@ -97,15 +97,37 @@ static func sanitize_uri(uri: String) -> String:
 		
 	return decoded
 
-# Centralized permission checking
-func has_storage_access() -> bool:
+const DONT_ASK_FILE = "user://dont-ask-for-storage"
+
+# What Android has actually granted
+func is_storage_granted() -> bool:
 	var permissions = OS.get_granted_permissions()
 	return (
 		"android.permission.MANAGE_EXTERNAL_STORAGE" in permissions or
 		("android.permission.READ_EXTERNAL_STORAGE" in permissions and
-		"android.permission.WRITE_EXTERNAL_STORAGE" in permissions) or
-		FileAccess.file_exists("user://dont-ask-for-storage")
+		"android.permission.WRITE_EXTERNAL_STORAGE" in permissions)
 	)
+
+# Centralized permission checking
+func has_storage_access() -> bool:
+	return is_storage_granted() or FileAccess.file_exists(DONT_ASK_FILE)
+
+# The unpacked package needs its executable bits and symlinks. Phone migration tools
+# copy the app data without them, and PICO-8 then dies right after starting (#78).
+const PACKAGE_EXECUTABLES = [
+	"proot", "busybox", "bash", "pulseaudio", "prootlb/loader",
+	"rootfs/usr/bin/busybox", "rootfs/home/pico/pico-8/pico8_64"
+]
+const PACKAGE_LINKS = ["rootfs/bin", "rootfs/usr/bin/tar"]
+
+func is_package_intact() -> bool:
+	var tests = []
+	for file in PACKAGE_EXECUTABLES:
+		tests.append("test -x " + file)
+	for link in PACKAGE_LINKS:
+		tests.append("test -L " + link)
+	var cmd = "cd " + APPDATA_FOLDER + "/package && " + " && ".join(tests)
+	return OS.execute(BIN_PATH + "/sh", ["-c", cmd]) == 0
 
 # Centralized UI state management
 func set_ui_state(permission_ui: bool = false, select_zip_ui: bool = false, progress_ui: bool = false):
@@ -115,7 +137,7 @@ func set_ui_state(permission_ui: bool = false, select_zip_ui: bool = false, prog
 
 # Centralized permission denial handling
 func handle_permission_denial():
-	var f = FileAccess.open("user://dont-ask-for-storage", FileAccess.WRITE)
+	var f = FileAccess.open(DONT_ASK_FILE, FileAccess.WRITE)
 	f.close()
 	check_for_files()
 
@@ -157,6 +179,11 @@ func _ready() -> void:
 	%SelectPicoZip.auto_show = false
 	%UnpackProgressContainer.auto_show = false
 	
+	# "Don't ask again" may come from another phone: without PICO-8's zip it is of no use
+	if not is_storage_granted() and FileAccess.file_exists(DONT_ASK_FILE) and not get_pico_zip():
+		print("no storage permission and no pico zip, asking for permission again")
+		DirAccess.remove_absolute(DONT_ASK_FILE)
+	
 	if has_storage_access():
 		check_for_files()
 	else:
@@ -189,6 +216,9 @@ func setup():
 			pass
 			var data = f.get_as_text().strip_edges()
 			if data != BOOTSTRAP_PACKAGE_VERSION:
+				need_to_untar = true
+			elif not is_package_intact():
+				print("package is damaged, unpacking it again")
 				need_to_untar = true
 		else:
 			need_to_untar = true

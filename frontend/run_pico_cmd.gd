@@ -372,7 +372,11 @@ func _process(_delta: float) -> void:
 				process_check_timer = Time.get_ticks_msec() + 1000
 				if pico_pid and not OS.is_process_running(pico_pid):
 					print("PICO-8 Process died! (PID: " + str(pico_pid) + ")")
-					get_tree().quit()
+					pico_pid = null
+					if PicoVideoStreamer.instance and not PicoVideoStreamer.instance.has_pico_started():
+						_show_start_failure()
+					else:
+						get_tree().quit()
 				
 		RestartState.REQUESTED:
 			# Step 1: Send Ctrl Down
@@ -422,6 +426,14 @@ func _process(_delta: float) -> void:
 				print("Graceful quit timed out. Proceeding anyway.")
 				# _kill_all_pico_processes() # Disabled per user request
 				_complete_restart()
+
+# PICO-8 died before sending any picture: explain it instead of just closing.
+func _show_start_failure() -> void:
+	# Without its version file the package is unpacked again on the next start
+	DirAccess.remove_absolute("user://package/package_version")
+	UIUtils.create_message_dialog(get_tree().root, "PICO-8 could not start",
+		"PICO-8 could not start.\n\nClose the app and open it again: its files will be unpacked once more.\n\nIf this keeps happening, check the files in Documents/pico8/logs.",
+		"CLOSE", get_tree().quit)
 
 func _complete_restart() -> void:
 	restart_state = RestartState.LAUNCHING

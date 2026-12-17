@@ -31,6 +31,7 @@ var _pipe_reset_complete: bool = true
 var _connection_allowed: bool = false
 # True while the pipe thread may be blocked inside pipe_open(). Guarded by _mutex.
 var _pipe_opening: bool = false
+var _pico_started: bool = false
 # Non-mouse packets that have been written to the FIFO but not yet acked by the
 # shim. Stored under _mutex. On reset, prepended back to _input_queue for replay.
 var _pending_acks: Array = []
@@ -132,11 +133,20 @@ func allow_connection():
 	if _mutex:
 		_mutex.lock()
 		_connection_allowed = true
+		_pico_started = false
 		# Input meant for the previous instance (e.g. the Ctrl+Q of a restart)
 		# must not be replayed into the new one.
 		_input_queue.clear()
 		_pending_acks.clear()
 		_mutex.unlock()
+
+# True once the current PICO-8 instance has opened its side of the pipes,
+# also after they are closed again because it quit
+func has_pico_started() -> bool:
+	_mutex.lock()
+	var ret = _pico_started
+	_mutex.unlock()
+	return ret
 
 func is_pipe_reset_complete() -> bool:
 	var ret = false
@@ -404,6 +414,9 @@ func _thread_function():
 					
 					if pid != -1:
 						vid_pipe_id = pid
+						_mutex.lock()
+						_pico_started = true
+						_mutex.unlock()
 						print("Pipe: Connected to Video Pipe (ID: ", pid, ")")
 					else:
 						# Open failed
