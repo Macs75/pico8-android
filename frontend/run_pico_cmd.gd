@@ -7,7 +7,7 @@ enum ExecutionMode {PICO8, TELNETSSH}
 var pico_pid = null
 
 # Async Restart State Machine
-enum RestartState {IDLE, REQUESTED, SENDING_CTRL_DOWN, SENDING_Q_DOWN, SENDING_Q_UP, SENDING_CTRL_UP, WAITING_FOR_EXIT}
+enum RestartState {IDLE, REQUESTED, SENDING_CTRL_DOWN, SENDING_Q_DOWN, SENDING_Q_UP, SENDING_CTRL_UP, WAITING_FOR_EXIT, LAUNCHING}
 var restart_state: RestartState = RestartState.IDLE
 var pending_restart_path: String = ""
 var state_timer: int = 0
@@ -199,6 +199,13 @@ func _launch_pico8(target_path: String) -> void:
 	if PicoVideoStreamer.instance:
 		# 1. PAUSE Godot connection attempts entirely
 		PicoVideoStreamer.instance.hold_connection()
+		_xdg_url_connection_allowed = false
+		print("URL Handler: Suspended connection attempts.")
+		
+		# Move the old pipes aside: a thread blocked on them stays blocked on the same
+		# FIFO, and the pokes below can never hit the new pipes created in step 4.
+		OS.execute(PicoBootManager.BIN_PATH + "/sh", ["-c", "cd " + pkg_path + "/tmp && " + \
+			"for p in pico8.vid pico8.in xdgopen; do [ -e $p ] && mv -f $p $p.old; done"])
 		
 		# 2. POKE pipes to unblock any background threads that might be stuck in JNI pipe_open().
 		# IMPORTANT: We guard with 'test -p' to ONLY write to existing FIFOs.
@@ -206,9 +213,9 @@ func _launch_pico8(target_path: String) -> void:
 		# which would then cause the subsequent 'mkfifo' command to fail.
 		print("URL Handler: Sending asynchronous 'poke' signals to unblock pipes...")
 		var poke_cmd = "cd " + pkg_path + "; " + \
-					  "(test -p tmp/pico8.vid && timeout 0.2s sh -c 'echo poke > tmp/pico8.vid' || true) & " + \
-					  "(test -p tmp/pico8.in && timeout 0.2s sh -c 'cat tmp/pico8.in > /dev/null' || true) & " + \
-					  "(test -p tmp/xdgopen && timeout 0.2s sh -c 'echo poke > tmp/xdgopen' || true) &"
+					  "(test -p tmp/pico8.vid.old && timeout 0.2s sh -c 'echo poke > tmp/pico8.vid.old' || true) & " + \
+					  "(test -p tmp/pico8.in.old && timeout 0.2s sh -c 'cat tmp/pico8.in.old > /dev/null' || true) & " + \
+					  "(test -p tmp/xdgopen.old && timeout 0.2s sh -c 'echo poke > tmp/xdgopen.old' || true) &"
 		OS.create_process(PicoBootManager.BIN_PATH + "/sh", ["-c", poke_cmd])
 
 		# 3. Sync Wait (Ensure thread has actually stopped/closed)
@@ -220,9 +227,6 @@ func _launch_pico8(target_path: String) -> void:
 				print("Pipe Release Timeout! Proceeding anyway...")
 				break
 		print("Pipes released by Godot.")
-	
-	_xdg_url_connection_allowed = false
-	print("URL Handler: Suspended connection attempts.")
 
 	print("Recreating pipes from Godot...")
 	# Use system mkfifo (/system/bin/mkfifo -> toybox). The bundled busybox mkfifo
@@ -335,6 +339,10 @@ func _get_target_path() -> String:
 			uri = data
 			is_intent_session = true # Mark session as controlled by external launcher
 			intent_session_started.emit()
+			# The activity keeps returning its launch intent on every resume:
+			# mark it as handled so it isn't taken for a new request (#88)
+			Applinks.last_data = data
+			last_received_data = data
 		print("AppLinks returned: ", uri)
 
 	if not uri.is_empty():
@@ -370,6 +378,7 @@ func _process(_delta: float) -> void:
 			# Step 1: Send Ctrl Down
 			if PicoVideoStreamer.instance:
 				print("Sending Graceful Quit (Ctrl+Q) Sequence...")
+				PicoVideoStreamer.instance.block_reconnect()
 				# Key 224 (Ctrl), Down=True
 				PicoVideoStreamer.instance.send_key(224, true, false, 0) # No mod needed for mod key itself
 				restart_state = RestartState.SENDING_CTRL_DOWN
@@ -415,19 +424,22 @@ func _process(_delta: float) -> void:
 				_complete_restart()
 
 func _complete_restart() -> void:
+	restart_state = RestartState.LAUNCHING
+	
 	# Force cleanup of any lingering processes (even if graceful quit worked, clean up zombies)
 	_kill_all_pico_processes()
 	pico_pid = null
 
 	# Cleanup temp files that might block restart (PID files, sockets)
+	# The FIFOs are kept: _launch_pico8 needs them to unblock waiting threads, then recreates them
 	var pkg_path = PicoBootManager.APPDATA_FOLDER + "/package"
 	var rm_cmd = "rm -rf " + pkg_path + "/ptmp/*; " + \
-				 "find " + pkg_path + "/tmp/ -mindepth 1 -not -name 'xdgopen' -exec rm -rf {} +"
+				 "find " + pkg_path + "/tmp/ -mindepth 1 -not -name 'xdgopen' -not -name 'pico8.vid' -not -name 'pico8.in' -exec rm -rf {} +"
 	OS.execute(PicoBootManager.BIN_PATH + "/sh", ["-c", rm_cmd], [])
 
 	# Final Step: Launch new process
 	print("Launching new PICO-8 instance: ", pending_restart_path)
-	_launch_pico8(pending_restart_path)
+	await _launch_pico8(pending_restart_path)
 	restart_state = RestartState.IDLE
 
 func _notification(what: int) -> void:

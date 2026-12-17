@@ -29,6 +29,8 @@ var _input_queue: Array = []
 var _main_thread_input_buffer: Array = []
 var _pipe_reset_complete: bool = true
 var _connection_allowed: bool = false
+# True while the pipe thread may be blocked inside pipe_open(). Guarded by _mutex.
+var _pipe_opening: bool = false
 # Non-mouse packets that have been written to the FIFO but not yet acked by the
 # shim. Stored under _mutex. On reset, prepended back to _input_queue for replay.
 var _pending_acks: Array = []
@@ -84,6 +86,15 @@ func hard_reset_connection():
 		_pipe_reset_complete = false
 		_mutex.unlock()
 
+# Stops the pipe thread from opening pipes again, without touching the ones already open.
+# Used while PICO-8 is quitting: reconnecting to the old FIFOs would block forever,
+# because they are deleted and recreated before the next instance starts.
+func block_reconnect():
+	if _mutex:
+		_mutex.lock()
+		_connection_allowed = false
+		_mutex.unlock()
+
 func hold_connection():
 	print("Video Streamer: Holding connection attempts...")
 	if _mutex:
@@ -94,11 +105,11 @@ func hold_connection():
 		# If the thread hasn't even connected to the pipes yet, 
 		# we don't need to wait for it to "release" anything.
 		# The launch script can safely proceed with mkfifo.
-		if vid_pipe_id == -1 and in_pipe_id == -1:
+		if vid_pipe_id == -1 and in_pipe_id == -1 and not _pipe_opening:
 			print("  - Pipes already closed, reset complete immediately.")
 			_pipe_reset_complete = true
 		else:
-			print("  - Pipes active (ID: ", vid_pipe_id, ", ", in_pipe_id, "), waiting for thread to process reset...")
+			print("  - Pipes active (ID: ", vid_pipe_id, ", ", in_pipe_id, ", opening: ", _pipe_opening, "), waiting for thread to process reset...")
 			_pipe_reset_complete = false
 			
 		_mutex.unlock()
@@ -108,6 +119,10 @@ func allow_connection():
 	if _mutex:
 		_mutex.lock()
 		_connection_allowed = true
+		# Input meant for the previous instance (e.g. the Ctrl+Q of a restart)
+		# must not be replayed into the new one.
+		_input_queue.clear()
+		_pending_acks.clear()
 		_mutex.unlock()
 
 func is_pipe_reset_complete() -> bool:
@@ -310,18 +325,21 @@ func _thread_function():
 				_mutex.unlock()
 			print("Pipe Thread: Reset Complete flag set.")
 		
+		# Holding only prevents opening pipes: the ones still open keep working.
+		var needs_connect = vid_pipe_id == -1 or in_pipe_id == -1
 		var can_connect = true
 		if _mutex:
 			_mutex.lock()
 			can_connect = _connection_allowed
+			_pipe_opening = needs_connect and can_connect
 			_mutex.unlock()
 			
-		if not can_connect:
+		if needs_connect and not can_connect:
 			OS.delay_msec(50)
 			continue
 		
 		# Connection Management (Open Pipes)
-		if vid_pipe_id == -1 or in_pipe_id == -1:
+		if needs_connect:
 			loading.call_deferred("set_visible", true)
 			
 			if _applinks_plugin:
@@ -348,8 +366,8 @@ func _thread_function():
 						print("Pipe: Input Pipe connection failed, retrying...")
 						OS.delay_msec(500)
 
-				# Video Pipe
-				if vid_pipe_id == -1:
+				# Video Pipe (one open per iteration, so a hold request is seen in between)
+				elif vid_pipe_id == -1:
 					print("Pipe: Attempting to connect to Video Pipe...")
 					var pid = -1
 					if is_instance_valid(_applinks_plugin) and _applinks_plugin:
@@ -365,6 +383,11 @@ func _thread_function():
 						# Open failed
 						print("Pipe: Video Pipe connection failed/blocked, retrying...")
 						OS.delay_msec(500)
+			
+			if _mutex:
+				_mutex.lock()
+				_pipe_opening = false
+				_mutex.unlock()
 			
 			# Check connection status
 			var pipes_connected = (vid_pipe_id != -1 and in_pipe_id != -1)
