@@ -133,9 +133,23 @@ func pipe_close(id: int) -> void:
 	if applinks:
 		applinks.pipe_close(id)
 
-func create_shortcut(label: String, cart_path: String) -> void:
-	if applinks:
-		applinks.create_shortcut(label, cart_path)
+# Pinned shortcuts are handled by the default home app, and not all of them support it.
+func is_shortcut_supported() -> bool:
+	if not Engine.has_singleton("AndroidRuntime"):
+		return false
+	var activity = Engine.get_singleton("AndroidRuntime").getActivity()
+	if activity == null:
+		return false
+	var shortcut_manager = activity.getSystemService("shortcut")
+	return shortcut_manager != null and shortcut_manager.isRequestPinShortcutSupported()
+
+# Returns false if the request could not be made. When true, the launcher still asks the user to confirm.
+func create_shortcut(label: String, cart_path: String) -> bool:
+	if applinks == null or not is_shortcut_supported():
+		print("Applinks: pinned shortcuts not supported by the default launcher")
+		return false
+	applinks.create_shortcut(label, cart_path)
+	return true
 
 func has_physical_keyboard() -> bool:
 	if applinks:

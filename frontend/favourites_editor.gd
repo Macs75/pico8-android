@@ -204,7 +204,14 @@ func _on_shortcut_pressed():
 			if not ident.is_empty():
 				var shortcut_name = item_data.get("name", ident) if item_data is Dictionary else (item_data.name if "name" in item_data else ident)
 				var cart_path = _get_background_image_path(item_data)
-				Applinks.create_shortcut(shortcut_name, cart_path)
+				if not Applinks.create_shortcut(shortcut_name, cart_path):
+					var dialog = UIUtils.create_message_dialog(self, "Shortcut not created",
+						"Your default home app does not support shortcuts.\n\nSet a different home app in the Android settings and try again.")
+					dialog.tree_exited.connect(func():
+						if is_instance_valid(btn_shortcut) and btn_shortcut.is_inside_tree():
+							btn_shortcut.grab_focus()
+					)
+					return
 				var orig = btn_shortcut.text
 				btn_shortcut.text = "Created!"
 				await get_tree().create_timer(1.0).timeout
