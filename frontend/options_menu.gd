@@ -1157,6 +1157,13 @@ func _on_bezel_toggled(toggled_on: bool):
 func _on_reposition_toggled(toggled_on: bool):
 	PicoVideoStreamer.set_display_drag_enabled(toggled_on)
 
+func sync_reposition_toggle() -> void:
+	%ToggleReposition.set_pressed_no_signal(PicoVideoStreamer.display_drag_enabled)
+
+# Saves everything, including state changed outside the menu such as control layouts
+func persist_settings() -> void:
+	_persist_all()
+
 func _style_select_row(label_btn: Button, option_btn: OptionButton, wrapper: Control, font_size: int, scale_factor: float):
 	# Style Label Button
 	label_btn.add_theme_font_size_override("font_size", font_size)

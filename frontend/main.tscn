@@ -163,6 +163,17 @@ viewport_path = NodePath("Display")
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_d13ii"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_done"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0, 0.53, 0.32, 0.8)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reset"]
 content_margin_left = 10.0
 content_margin_top = 5.0
@@ -203,12 +214,13 @@ sprite_frames = SubResource("SpriteFrames_0odxb")
 animation = &"dl"
 autoplay = "dl_1"
 
-[node name="Arranger" type="Control" parent="." unique_id=1758787716 node_paths=PackedStringArray("active_area", "reset_button", "zoom_minus", "zoom_plus", "zoom_label", "zoom_control", "zoom_inner_container")]
+[node name="Arranger" type="Control" parent="." unique_id=1758787716 node_paths=PackedStringArray("active_area", "reset_button", "done_button", "zoom_minus", "zoom_plus", "zoom_label", "zoom_control", "zoom_inner_container")]
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("16_2cqfq")
 active_area = NodePath("ActiveArea")
-reset_button = NodePath("../OverlayUI/LayoutControls/ResetDisplayBtn")
+reset_button = NodePath("../OverlayUI/LayoutControls/LayoutButtons/ResetDisplayBtn")
+done_button = NodePath("../OverlayUI/LayoutControls/LayoutButtons/DoneLayoutBtn")
 zoom_minus = NodePath("../OverlayUI/LayoutControls/ZoomControl/MinusBtn")
 zoom_plus = NodePath("../OverlayUI/LayoutControls/ZoomControl/PlusBtn")
 zoom_label = NodePath("../OverlayUI/LayoutControls/ZoomControl/ZoomLabel")
@@ -1654,7 +1666,13 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_reset")
 theme_override_styles/hover = SubResource("StyleBoxFlat_reset")
 text = "+"
 
-[node name="ResetDisplayBtn" type="Button" parent="OverlayUI/LayoutControls" unique_id=139397799]
+[node name="LayoutButtons" type="HBoxContainer" parent="OverlayUI/LayoutControls" unique_id=1846290314]
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="ResetDisplayBtn" type="Button" parent="OverlayUI/LayoutControls/LayoutButtons" unique_id=139397799]
 custom_minimum_size = Vector2(40, 15)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -1665,3 +1683,15 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_reset")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_reset")
 theme_override_styles/hover = SubResource("StyleBoxFlat_reset")
 text = "reset"
+
+[node name="DoneLayoutBtn" type="Button" parent="OverlayUI/LayoutControls/LayoutButtons" unique_id=1846290315]
+custom_minimum_size = Vector2(40, 15)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("20_d13ii")
+theme_override_font_sizes/font_size = 5
+theme_override_styles/normal = SubResource("StyleBoxFlat_done")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_done")
+theme_override_styles/hover = SubResource("StyleBoxFlat_done")
+text = "done"

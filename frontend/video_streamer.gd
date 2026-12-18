@@ -268,7 +268,7 @@ func _notification(what):
 # if the settings button is not on screen.
 func _is_back_ignored() -> bool:
 	var menu = get_node_or_null("OptionsMenu")
-	if not menu or menu.is_open or menu.swipe_menu_enabled:
+	if not menu or menu.is_open or menu.swipe_menu_enabled or display_drag_enabled:
 		return false
 	if get_tree().root.get_children().any(func(child): return child is ListEditorBase or child.is_in_group("closes_on_back")):
 		return false
@@ -2245,6 +2245,15 @@ static func set_display_drag_enabled(enabled: bool):
 			arranger.dirty = true
 			if arranger.has_method("_update_reset_button_visibility"):
 				arranger._update_reset_button_visibility()
+
+# Done button of the layout customization: the on-screen buttons can't be pressed in
+# this mode, so without it the only way out was the settings menu, through Back.
+func exit_layout_customization() -> void:
+	set_display_drag_enabled(false)
+	var menu = get_node_or_null("OptionsMenu")
+	if menu:
+		menu.sync_reposition_toggle()
+		menu.persist_settings()
 
 static func set_display_drag_offset(offset: Vector2, is_landscape: bool):
 	if is_landscape:

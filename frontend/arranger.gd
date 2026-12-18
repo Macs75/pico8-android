@@ -2,6 +2,7 @@ extends Control
 
 @export var active_area: Control
 @export var reset_button: Button
+@export var done_button: Button # leaves layout customization
 @export var center_y: bool = false
 @export var auto_show: bool = true
 @export var kb_anchor: Node2D = null
@@ -89,6 +90,8 @@ func _ready() -> void:
 		
 	if reset_button:
 		reset_button.pressed.connect(_on_reset_display_pressed)
+	if done_button:
+		done_button.pressed.connect(func(): PicoVideoStreamer.instance.exit_layout_customization())
 		_update_reset_button_visibility()
 	
 	if has_node("kbanchor"):
