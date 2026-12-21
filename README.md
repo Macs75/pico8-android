@@ -22,7 +22,7 @@ The application requires permission to access the device's storage (specifically
 The current version of the APK has the following requirements:
 *   **Operating System:** Android 9.0 (Pie) or higher (API level 28+)
 *   **Architecture:** 64-bit (arm64-v8a)
-*   **Note:** 32-bit devices (armeabi-v7a) and versions older than Android 9 are not supported.
+*   **Note:** 32-bit devices (armeabi-v7a) and versions older than Android 9 are not supported. A bounty as been set up for funding the development, if you are interested please contribuite: [ko-fi]( https://ko-fi.com/macs34661/goal?g=0)
 
 
 ### User Data & Cartridges
